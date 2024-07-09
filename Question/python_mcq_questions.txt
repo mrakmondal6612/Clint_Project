@@ -1,0 +1,11 @@
+Question: What is the primary purpose of an if statement in programming?
+Options: A) To declare a variable | B) To execute a block of code only if a specified condition is true | C) To perform mathematical calculations | D) To iterate over a list
+Answer: B
+
+Question: Which data type is used to store a sequence of characters in Python?
+Options: A) Integer | B) Float | C) String | D) Boolean
+Answer: C
+
+Question: What does the len() function in Python do?
+Options: A) Returns the sum of two numbers | B) Returns the smallest number in a list | C) Returns the length of a sequence | D) Returns the largest number in a list
+Answer: C

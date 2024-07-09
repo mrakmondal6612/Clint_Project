@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+        .options {
+            margin-left: 20px;
+            list-style-type: none;
+        }
+        .submit-btn {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Quiz App</h1>
+    
+    <div id="quiz"></div>
+    <button id="submit-btn" class="submit-btn">Submit Answers</button>
+    <div id="result"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const quizDiv = document.getElementById('quiz');
+            const submitBtn = document.getElementById('submit-btn');
+            const resultDiv = document.getElementById('result');
+
+            fetch('https://cautious-sniffle-5gg67rr56qv2vw95-5000.app.github.dev/api/questions')
+                .then(response => response.json())
+                .then(data => {
+                    data.questions.forEach((question, index) => {
+                        const questionDiv = document.createElement('div');
+                        questionDiv.classList.add('question');
+                        questionDiv.innerHTML = `
+                            <p><strong>Question ${index + 1}:</strong> ${question.question}</p>
+                            <ul class="options" id="options-${index}">
+                                ${question.options.map((option, idx) => `
+                                    <li>
+                                        <input type="radio" id="option-${index}-${idx}" name="question-${index}" value="${option}">
+                                        <label for="option-${index}-${idx}">${option}</label>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        `;
+                        quizDiv.appendChild(questionDiv);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching questions:', error);
+                    quizDiv.innerHTML = '<p>Error fetching questions. Please try again later.</p>';
+                });
+
+            submitBtn.addEventListener('click', function () {
+                const answers = [];
+                const questionCount = document.getElementById('quiz').childElementCount;
+                for (let i = 0; i < questionCount; i++) {
+                    const selectedOption = document.querySelector(`input[name="question-${i}"]:checked`);
+                    if (selectedOption) {
+                        answers.push(selectedOption.value);
+                    } else {
+                        answers.push(null); // In case no option is selected
+                    }
+                }
+
+                fetch('https://cautious-sniffle-5gg67rr56qv2vw95-5000.app.github.dev/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ answers })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    resultDiv.innerHTML = `<p>Your score is: ${data.score} out of ${questionCount}</p>`;
+                })
+                .catch(error => {
+                    console.error('Error submitting answers:', error);
+                    resultDiv.innerHTML = '<p>Error submitting answers. Please try again later.</p>';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
